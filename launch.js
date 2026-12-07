@@ -1,0 +1,1 @@
+document.getElementById('launch-flight').onclick=()=>{try{const d=ShipCore.validate(window.shipDesign3D());sessionStorage.setItem('kayock-flight-blueprint',JSON.stringify({format:'kayock-starship-v1',design:d}));location.href='./flight.html'}catch(e){document.getElementById('notice').textContent=e.message}};
