@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>Dying Star smoke test</title>
+<style>body{margin:0;background:black;color:white}canvas{width:900px;height:510px;display:block}</style>
+<canvas id="screen"></canvas><output id="result">pending</output>
+<script type="module">
+import {createDyingStarView} from '../dying-star-view.js';
+const canvas=document.querySelector('canvas'), out=document.querySelector('output');
+const eye={position:[0,4,85],right:[1,0,0],up:[0,1,0],forward:[0,0,-1],fovY:51*Math.PI/180};
+const check=(test,message)=>{if(!test)throw new Error(message)};
+try{
+ const r=createDyingStarView(canvas),gl=canvas.getContext('webgl2');
+ check(r,'WebGL2 required');
+ function frame(quality,radius,camera=eye){
+   check(r.draw({quality,time:4,camera,state:{dyingStar:{radius,center:[0,4,-55],frontSpeed:9.5}}}),'draw failed');
+   const width=canvas.width,height=canvas.height,buf=new Uint8Array(width*height*4);
+   gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,buf);
+   check(gl.getError()===0,'invalid gl command');
+   return {width,height,buf};
+ }
+ function scan(frame){
+   const {width:w,height:h,buf}=frame;
+   const sample=(x,y)=>[...buf.subarray((y*w+x)*4,(y*w+x)*4+3)];
+   const core=[0,0,0];
+   for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)for(const [k,v] of sample(Math.floor(w/2)+i,Math.floor(h/2)+j).entries())core[k]+=v/49;
+   for(let k=0;k<3;k++)core[k]=Math.round(core[k]);
+   let brightest=-1,at=0;
+   for(let x=Math.floor(w/2+h*.12);x<w*.88;x++){
+    let v=0;
+    for(let y=Math.floor(h*.42);y<h*.58;y++)v+=sample(x,y)[1];
+    if(v>brightest){brightest=v;at=x;}
+   }
+   return {w,h,core,arcOffset:(at-w/2)/h,arcGreen:Math.round(brightest/(h*.16))};
+ }
+ const low=scan(frame('low',34));
+ const small=scan(frame('cinematic',34)),large=scan(frame('cinematic',65));
+ check(small.core[0]>140 && small.core[0]-small.core[2]>20,'erupting warm core missing: '+small.core);
+ check(low.arcGreen>30 && small.arcGreen>30 && large.arcGreen>30,'visible spherical front missing');
+ check(large.arcOffset-small.arcOffset>.18,'front did not advance across actual pixels');
+ check(low.w<large.w,'quality resolution did not change');
+ const turned={...eye,right:[-1,0,0],forward:[0,0,1]};
+ const away=scan(frame('cinematic',34,turned));
+ check(away.core[0]<90&&!Number.isNaN(away.arcGreen),'star incorrectly fixed to the screen: '+JSON.stringify(away));
+ frame('cinematic',56);
+ out.textContent=JSON.stringify({passed:true,low,small,large,away});
+}catch(error){out.textContent=JSON.stringify({passed:false,error:''+error});}
+</script>

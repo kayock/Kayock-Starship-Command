@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Cosmos smoke test</title>
+<style>body{margin:0;background:black;color:white}canvas{width:800px;height:480px;display:block}</style>
+<canvas id="screen"></canvas><output id="result">pending</output>
+<script type="module">
+import {createCosmos} from '../cosmos.js';
+const canvas=document.querySelector('#screen'), result=document.querySelector('#result');
+const assert=(yes, label)=>{if(!yes) throw new Error(label);};
+try {
+  const renderer=createCosmos(canvas);
+  assert(renderer,'WebGL2 missing');
+  const gl=canvas.getContext('webgl2');
+  const camera={position:[0,4,85],forward:[0,-.047,-.9989],right:[1,0,0],up:[0,.9989,-.047],fovY:1.02};
+  function pixels(quality,time,cameraOverride){
+    assert(renderer.draw({camera:cameraOverride||camera,quality,time}), 'draw failed');
+    const buf=new Uint8Array(canvas.width*canvas.height*4);
+    gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,buf);
+    assert(gl.getError()===0,'WebGL reported an error');
+    return {buf,w:canvas.width,h:canvas.height};
+  }
+  const metrics={};
+  for(const q of ['low','balanced','cinematic']){
+    const {buf,w,h}=pixels(q,0);
+    const center=buf[4*(Math.floor(h*.5)*w+Math.floor(w*.5))];
+    let amber=0, blue=0, topShadow=0, region=0, arc=0;
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const i=(y*w+x)*4,r=buf[i],g=buf[i+1],b=buf[i+2];
+      if(r>120&&r>g*1.13&&r>b*1.7){amber++;
+        if(Math.abs(x/w-.5)<.07&&y/h>.65&&y/h<.84) arc++;
+      }
+      if(b>80&&b>r*1.3) blue++;
+      if(Math.abs(x/w-.5)<.07&&y/h>.51&&y/h<.64){region++;if(r<20)topShadow++;}
+    }
+    assert(center<30 && topShadow>region*.65, q+' has no dark shadow');
+    assert(amber>400 && arc>10, q+' missing amber disk or upper lensed arc');
+    assert(blue>12,q+' missing star field');
+    metrics[q]={w,h,center,amber,arc,blue};
+  }
+  assert(metrics.low.w<metrics.balanced.w&&metrics.balanced.w<metrics.cinematic.w,'quality should change resolution');
+  const first=pixels('cinematic',0), second=pixels('cinematic',4);
+  let animated=0;
+  for(let i=0;i<first.buf.length;i+=4) if(Math.abs(first.buf[i]-second.buf[i])>20) animated++;
+  assert(animated>500,'disk is not animated');
+  const turned={...camera,forward:[0,0,1],right:[-1,0,0],up:[0,1,0]};
+  const apart=pixels('cinematic',0,turned);
+  let diskAway=0;
+  for(let i=0;i<apart.buf.length;i+=4) if(apart.buf[i]>120&&apart.buf[i]>1.7*apart.buf[i+2]) diskAway++;
+  assert(diskAway<metrics.cinematic.amber*.06,'black hole moves with the screen, not the camera');
+  pixels('cinematic',3);
+  renderer.dispose();
+  assert(!renderer.draw({camera}), 'disposed renderer still drawing');
+  result.textContent=JSON.stringify({passed:true,metrics,animated,diskAway});
+} catch(error) {
+  result.textContent=JSON.stringify({passed:false,error:String(error)});
+}
+</script>

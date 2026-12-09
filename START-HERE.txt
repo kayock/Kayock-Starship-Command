@@ -1,0 +1,115 @@
+KAYOCK STARSHIP COMMAND: PART IV | OFFLINE EDITION
+
+Extract the entire ZIP. On Windows run Start-Starship.cmd, or open
+Kayock-Starship-Part-IV-Standalone.html to fly Part IV without Python.
+Read PART-IV-RELEASE.md for the mission list and platform limits, and
+VERIFICATION.md for the test summary. Screenshots are in Screenshots/.
+
+Extract this ZIP. To play either mode with the same controller bindings, run
+Start-Starship.cmd (uses the Python 3 already on your machine). Keep its window
+open while playing. It only serves this copy to your own computer at
+http://127.0.0.1:8747/. It does not change your Windows controller settings.
+The launcher opens Beyond the Brink, the black hole rescue. All 14
+3D entries are under Flight Operations, including Free Exploration and Tactical Simulator. Use Fleet Combat at the top to
+switch games, and Black Hole & 3D Missions to return.
+The standalone Part IV HTML also works without the launcher, but its storage
+is separate from the two games served at localhost.
+
+GAMEPAD MAPPING
+1. Click into the game and press one controller button. Open Gamepad mapping.
+2. Leave sticks and throttle in their normal released/off positions, then
+   select Calibrate center.
+3. Each binding is independent. For example, use Bind next to Yaw left, move
+   left, then release. Bind Yaw right with the opposite direction. A digital
+   throttle can bind to Impulse / thrust +, or to Toggle throttle for a cruise
+   toggle. If it clicks into place, toggle it on and back off during capture.
+4. Close the mapping panel. In Part IV, resume flight if it paused for setup.
+5. The browser saves a mapping for the identified device. Most legacy pads start unassigned. The verified raw P220
+   06a3:0107 supplies only Axis 6 throttle (+1 idle, −1 full). Other P220
+   controls remain unassigned until you bind them. Keyboard and mouse still work.
+
+Phasers, torpedoes and warp use Fleet Combat’s existing gameplay actions.
+Part IV and The Last Crossing retain their scenario restrictions; the same
+profile handles steering, impulse, camera, shield priority, and docking.
+
+GHOSTS IN THE NEBULA
+Select it in Flight Operations. Follow the weak bearing and pulse the
+scanner with B. When the contact locks, you will see the derelict; dock
+and return to the marked entry buoy. Avoid the bright ion knot.
+
+LAST LINE OF DEFENSE
+Select it in Flight Operations. F phasers, G torpedoes, T next target,
+H shields, J field repair. Repair near the station at low speed.
+Existing P220 bindings work, including weapons if mapped.
+
+INTO THE UNKNOWN
+Select it under Flight Operations. Pick three sites in any order.
+Fly within range, align and brake before scanning (B); T cycles targets.
+An optional contact can be left alone. Plot a return, then transmit at
+the Survey Gate. Survey autopilot is optional; manual inputs override it.
+
+TITANS OF GRAVITY
+Select it under Flight Operations. Deploy the timing relay inside range 8
+at speed 4 or below (B or F). Before merger get beyond radius 82. Once
+the horizons combine, look back at the remnant and record ringdown (B).
+The lookout assist is optional. This is an illustrative rehearsal.
+
+SILENT RUNNING
+Select it under Flight Operations. Quiet drive is on to start. H toggles
+quiet/full drive. B launches one decoy at a reserve cost. Reach Relay
+Nacre, slow to 3 or below within 7 units and repair (F). Then fly through
+the extraction marker. Waypoint assist is optional.
+
+EXPEDITION CAMPAIGN
+Open Expedition Campaign, choose one of three profiles and begin.
+The nine sorties form a continuous expedition. Hull damage and crew
+progress persist. Repair kits are optional between sorties. You can
+resume a checkpoint or leave for practice without touching practice saves.
+
+SHIP ASSIGNMENT
+Pick one of four original hulls or import your Starship Designer Export JSON.
+Open Flight Operations and start a mission, then select Chase to see your hull.
+To change a campaign hull, select the ship and use Assign selected ship to profile
+between sorties. A hull choice does not reset campaign progress.
+
+FREE EXPLORATION
+In Flight Operations choose Free Exploration. Choose a sector and seed or
+import a Save JSON file from Kayock Universe Simulator. Launch this sector.
+Pick a body and fly to it; use Approach selected body if you want help.
+Press B when aimed at the body, within 2–25 clearance and under speed 8.
+Imported scenes are static projections, not to scale. Flight saves are separate.
+
+TACTICAL SIMULATOR
+In Flight Operations choose Tactical Simulator. Choose 1, 3, or 5 drones,
+a difficulty, and optional wingman, then Launch exercise. Aim and hold a lock.
+F fires phasers, G sends a torpedo, T cycles drones, H toggles shields,
+and J cycles the aim point. Cool down if the tactical arrays overheat.
+Practice slots remain separate from all story mission slots and campaign profiles.
+
+COLD START: DAMAGE CONTROL
+Pick Cold Start in Flight Operations. Select Bridge for the Engineering console.
+J takes the next damage-control action, B diagnoses, and F requests departure.
+The arrow in Damage Control points at the recommended next action. Shields or
+engines may leave too little power for repairs until you rebalance the grid.
+Separate save slots preserve the selected source and repair in progress.
+
+LIVING SECTORS
+In Free Exploration choose a seeded Local sector. Select the supply pod and use Approach selected target or fly yourself. Slow, face it and press F to recover. Deliver to the relay; spend the credit to repair a damaged hull. Chart a route, approach and face the relay, then press L to charge warp. Use the manual slots to checkpoint. Universe imports remain static snapshots.
+
+PHOTO MODE
+Start a flight, then use Photo mode by the camera button or press O. The flight pauses. Drag the view to orbit, scroll to dolly, or use the sliders. Save PNG downloads the scene without HUD or controls. Esc returns to the original camera and pause state. Reduce camera motion in Flight & Display stops auto-orbit.
+
+GRAPHICS TUNING
+Pick Low, Medium, High or Cinematic. Expand Graphics tuning and FPS to scale the background or set a cap. Low limits draws to 30 FPS. Fly several seconds and choose Check this scene's speed for a local recommendation. Black-hole physics does not depend on the lensing toggle.
+
+WARP TRANSIT
+In Free Exploration, plot a two-sector relay route and fly the departure approach. L or Charge warp starts it. Keep the relay aligned until the charge completes, then watch the corridor. L or Brake safely aborts in transit. Photo pauses the trip, and saves restore it. Flight sound effects are optional, synthesize locally, and have their own volume separate from crew voice.
+
+BRIDGE STATIONS
+From the Bridge camera select Tactical to change target, aim point, or shields in tactical practice; Comms to hail traffic, issue Last Crossing orders, or request Cold Start clearance; Ops for local relay and supplies; Medical for expedition crew morale and kit-funded recovery between sorties. Existing flight controls are unchanged.
+
+LIGHTHOUSE SIGNAL
+Fly to Baseline A and Baseline B. Within 5 units at speed 3.5 or below, face the pulsar and use Start receiver (F or B). Hold alignment for three pulses at each position. Approach assist can maintain the observation bearing. Upload within 6 units of the Timing Relay at speed 4 or below. Radius 37 marks the start of appreciable game radiation; do not cross radius 14. The beams are colorized telemetry and the cadence, gravity and distances are scaled for play. Reduce camera motion hides the sweeping colorized beams; the receiver, radiation and other telemetry still work. The bundled crew clips do not need internet access.
+
+STELLAR WAKE
+Approach the reference mark and take the before image within 7 units at speed 4 or less. Fly out to the lookout while the star passes the black hole. After disruption, face the hole within 14 units of the lookout, stay at speed 5 or less, and record the debris for 2.7 seconds. The player can pause and save the event mid-flight. The star and streams are stylized trajectory samples, not simulated gas hydrodynamics or an astronomical prediction. Reduce Motion hides the moving ribbon effect without removing radiation or the navigation rules.

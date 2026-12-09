@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>Trinary smoke test</title>
+<style>body{margin:0;background:black;color:white}canvas{width:900px;height:510px;display:block}</style>
+<canvas id="screen"></canvas><output id="result">pending</output>
+<script type="module">
+import {createTrinary} from '../trinary.js';
+const canvas=document.querySelector('canvas'), out=document.querySelector('output');
+const eye={position:[0,4,85],right:[1,0,0],up:[0,.9989,-.047],forward:[0,-.047,-.9989],fovY:51*Math.PI/180};
+const check=(test,message)=>{if(!test)throw new Error(message)};
+try{
+ const r=createTrinary(canvas),gl=canvas.getContext('webgl2');
+ check(r,'WebGL2 required');
+ function frame(quality,time,camera=eye){
+   check(r.draw({quality,time,camera}),'draw failed');
+   const width=canvas.width,height=canvas.height,buf=new Uint8Array(width*height*4);
+   gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,buf);
+   check(gl.getError()===0,'invalid gl command');
+   return {width,height,buf};
+ }
+ function sample(frame,d){
+   const {width:w,height:h,buf}=frame;
+   const dot=(a,b)=>a.reduce((r,c,i)=>r+c*b[i],0);
+   const z=dot(d,eye.forward)*Math.tan(eye.fovY/2);
+   const x=Math.round(w/2+dot(d,eye.right)*h/(2*z)), y=Math.round(h/2+dot(d,eye.up)*h/(2*z));
+   let out=[0,0,0],n=0;
+   for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+     for(let c=0;c<3;c++)out[c]+=buf[((y+j)*w+x+i)*4+c];n++;
+   }
+   return out.map(v=>Math.round(v/n));
+ }
+ const data={};
+ for(const q of ['low','cinematic']){
+   const f=frame(q,0), amber=sample(f,[-.248,.035,-1]),blue=sample(f,[.060,.178,-1]),red=sample(f,[.284,.223,-1]);
+   check(amber[0]>160 && amber[0]>1.27*amber[2],q+' missing amber star: '+amber);
+   check(blue[2]>140 && blue[2]-blue[0]>=15,q+' missing blue star: '+blue);
+   check(red[0]>130 && red[0]>1.22*red[1],q+' missing red star: '+red);
+   data[q]={w:f.width,h:f.height,amber,blue,red};
+ }
+ check(data.low.w<data.cinematic.w,'quality resolution did not change');
+ const a=frame('cinematic',0), b=frame('cinematic',12);
+ let changed=0;
+ for(let i=0;i<a.buf.length;i+=4)if(Math.abs(a.buf[i]-b.buf[i])>9)changed++;
+ check(changed>200,'photospheres are static');
+ const away=frame('cinematic',0,{...eye,forward:[0,0,1],right:[-1,0,0],up:[0,1,0]});
+ const awayAmber=sample(away,[-.248,.035,-1]);
+ check(awayAmber[0]<100,'amber star incorrectly follows camera');
+ frame('cinematic',3);
+ out.textContent=JSON.stringify({passed:true,data,changed,awayAmber});
+}catch(error){out.textContent=JSON.stringify({passed:false,error:''+error});}
+</script>

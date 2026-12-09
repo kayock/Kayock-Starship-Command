@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>Crossing rendering checks</title>
+<style>canvas{width:480px;height:300px}pre{white-space:pre-wrap}</style>
+<canvas></canvas><pre id="result">pending</pre>
+<script type="module">
+import {createCrossingView} from '../crossing-view.js';
+const canvas=document.querySelector('canvas'),result=document.querySelector('#result');
+try {
+  const view=createCrossingView(canvas);
+  if(!view)throw Error('WebGL2 unavailable');
+  const gl=canvas.getContext('webgl2');
+  const profile=gl.getExtension('WEBGL_debug_renderer_info');
+  const base={position:[0,4,85],forward:[0,0,-1],right:[1,0,0],up:[0,1,0],fovY:.89};
+  function frame(camera,quality='cinematic',state={}){
+    if(!view.draw({camera,quality,time:.8,state}))throw Error('no frame');
+    const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,data=new Uint8Array(w*h*4);
+    gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data);
+    if(gl.getError())throw Error('pixel read failed');
+    return {w,h,data};
+  }
+  function changed(a,b){let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>28)n++;return n;}
+  function gateBand(f,camera,gx,gz,r){
+    const t=Math.abs(gz-camera.position[2]),cx=f.w*.5+(gx-camera.position[0])*f.h*.5/(t*Math.tan(camera.fovY*.5))*Math.sign(camera.right[0]);
+    const rp=r*f.h*.5/(t*Math.tan(camera.fovY*.5)),cy=f.h*.5;
+    let ring=0,voidn=0,nr=0,nv=0;
+    for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++){
+      const d=Math.hypot(x-cx,y-cy)/rp,i=(y*f.w+x)*4,l=f.data[i]+f.data[i+1]+f.data[i+2];
+      if(d>.97&&d<1.03){ring+=l;nr++;}
+      if(d>.31&&d<.55){voidn+=l;nv++;}
+    }
+    return +((ring/nr)/(voidn/nv)).toFixed(2);
+  }
+  const forward=frame(base), back={...base,forward:[0,0,1],right:[-1,0,0]}, aft=frame(back);
+  const forwardContrast=gateBand(forward,base,0,38,8.5), aftContrast=gateBand(aft,back,0,108,8.5*.91);
+  const yawed=frame({...base,forward:[.7071068,0,-.7071068],right:[.7071068,0,.7071068]});
+  const shifted={...base,position:[5,4,85]}, translated=frame(shifted);
+  const rival=frame(base,'cinematic',{corridor:{rival:[3,4,56]}});
+  const low=frame(base,'low');
+  const yawPixels=changed(forward.data,yawed.data),shiftPixels=changed(forward.data,translated.data),rivalPixels=changed(forward.data,rival.data);
+  if(forwardContrast<1.5||aftContrast<1.5||yawPixels<1000||shiftPixels<120||rivalPixels<35||low.w>=forward.w||low.h>=forward.h)throw Error(JSON.stringify({forwardContrast,aftContrast,yawPixels,shiftPixels,rivalPixels,low:[low.w,low.h]}));
+  frame(base);
+  result.textContent='PASS '+JSON.stringify({renderer:profile?gl.getParameter(profile.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),forwardContrast,aftContrast,yawPixels,shiftPixels,rivalPixels,full:[forward.w,forward.h],low:[low.w,low.h]});
+}catch(e){result.textContent='FAIL '+e.message;}
+</script>

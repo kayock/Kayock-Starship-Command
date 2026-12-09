@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><link rel="icon" href="data:,"><title>Part IV · Kayock Starship</title><link rel="stylesheet" href="flight.css"></head>
+<body>
+<header class="top"><nav class="preview-nav" aria-label="Game modes"><a href="../index.html" class="home">‹ Shipyard</a><a href="../flight.html" class="home">Fleet Combat ↗</a></nav><div class="brand">KAYOCK <b>STARSHIP COMMAND</b><small>PART IV / FLIGHT SIMULATOR</small></div><span id="fps" class="badge">— FPS</span></header>
+<main>
+<section class="viewport" aria-label="Live flight viewscreen" id="viewport">
+ <canvas id="cosmos"></canvas><canvas id="space-fallback" hidden></canvas><canvas id="warp-veil" aria-hidden="true" hidden></canvas><canvas id="contact-vessel" aria-hidden="true"></canvas><canvas id="vessel"></canvas><canvas id="bridge-scene"></canvas><canvas id="markers"></canvas>
+ <div class="frame" aria-hidden="true"></div>
+ <div class="vtop"><button id="view-now" type="button" aria-label="Cycle camera"><span id="camera-label">CHASE</span> <span id="camera-next">C ↻</span></button><button id="photo-enter" type="button" disabled title="Freeze the flight and frame a PNG">Photo mode · O</button><span id="sector-label">THREE SUNS SECTOR / T-03</span></div>
+ <div class="cross" aria-hidden="true">+</div>
+ <div class="vbottom"><div id="warning"></div><div id="subtitle" role="status"></div></div>
+ <div class="splash" id="splash"><div>
+  <div class="eyebrow" id="brief-kicker">CADET TRAINING • 02</div><h1 id="brief-title">First<br>Flight</h1>
+  <p id="brief-copy">Three suns light your first docking run. Bring the ship up to speed, brake, and dock at Relay Three.</p>
+  <button id="start" type="button" class="primary">Take the helm <span>↗</span></button>
+ </div></div>
+ <div class="splash result" id="result" hidden><div><div id="result-kicker" class="eyebrow"></div><h2 id="result-title"></h2><p id="result-detail"></p><button id="retry" type="button" class="primary"><span id="retry-label">Fly again</span> <span>↻</span></button></div></div>
+ <div id="bridge-keys" class="bridge-keys" hidden><button type="button" data-station="helm" aria-pressed="true">Helm</button><button type="button" data-station="science" aria-pressed="false">Science</button><button type="button" data-station="engineering" aria-pressed="false">Engineering</button><button type="button" data-station="tactical" aria-label="Tactical" aria-pressed="false">Tactical</button><button type="button" data-station="communications" aria-label="Communications" aria-pressed="false">Comms</button><button type="button" data-station="operations" aria-label="Operations" aria-pressed="false">Ops</button><button type="button" data-station="medical" aria-label="Medical" aria-pressed="false">Medical</button></div>
+</section>
+<aside>
+ <section class="panel" id="photo-panel" aria-label="Photo mode" hidden>
+  <div class="eyebrow">FLIGHT PAUSED</div><h2>Photo mode</h2>
+  <p>Drag the picture to orbit. Scroll to move the camera, or adjust the controls below. The PNG contains only the scene.</p>
+  <label class="row">Focus<select id="photo-subject"><option value="ship">My ship</option><option value="scene">Point of interest</option></select></label>
+  <label class="row" for="photo-azimuth">Orbit <output id="photo-azimuth-value"></output></label><input id="photo-azimuth" type="range" min="-180" max="180" step="1">
+  <label class="row" for="photo-elevation">Elevation <output id="photo-elevation-value"></output></label><input id="photo-elevation" type="range" min="-72" max="72" step="1">
+  <label class="row" for="photo-distance">Distance <output id="photo-distance-value"></output></label><input id="photo-distance" type="range" min="8" max="180" step="1">
+  <label class="row" for="photo-lens">Field of view <output id="photo-lens-value"></output></label><input id="photo-lens" type="range" min="28" max="88" step="1">
+  <div class="grid"><button type="button" id="photo-reset">Reset camera</button><button type="button" id="photo-save">Save PNG</button></div>
+  <button type="button" id="photo-exit">Return to flight · Esc</button><p id="photo-status" role="status"></p>
+ </section>
+ <details class="panel" id="flight-shipyard"><summary class="eyebrow">SHIP ASSIGNMENT</summary>
+ <label class="row">Next practice flight<select id="flight-ship"></select></label>
+ <label class="row">Import Designer JSON<input type="file" id="flight-blueprint" accept=".json,application/json"></label>
+ <p id="flight-ship-summary"></p><p id="flight-ship-msg" role="status"></p>
+ <p>Choose a ship before launch. Chase camera shows the full hull. Hull styles use the same balanced controls and mission equipment.</p>
+ </details>
+ <details class="panel expedition" id="expedition"><summary class="eyebrow">EXPEDITION CAMPAIGN</summary>
+ <label class="row">Profile<select id="expedition-slot"><option value="1">Expedition 1</option><option value="2">Expedition 2</option><option value="3">Expedition 3</option></select></label>
+ <div class="grid"><button type="button" id="expedition-ship">Assign selected ship to profile</button></div>
+ <p id="expedition-info">Pick a profile for a continuous expedition.</p>
+ <div class="grid"><button type="button" id="expedition-enter">Begin expedition</button><button type="button" id="expedition-repair">Use repair kit</button><button type="button" id="expedition-leave" hidden>Leave for practice</button></div>
+ <p id="expedition-msg" aria-live="polite"></p><ul id="expedition-roster"></ul><ol id="expedition-history" aria-label="Recent sorties"></ol>
+ </details>
+ <section class="panel mission"><div class="eyebrow">FLIGHT OPERATIONS</div><label class="row">Mission<select id="mission-select"><option value="trinary">First Flight · Three Suns</option><option value="rescue">Beyond the Brink · Black Hole Rescue</option><option value="dying-star">The Dying Star</option><option value="last-crossing">The Last Crossing · No-Win Exercise</option><option value="nebula">Ghosts in the Nebula</option><option value="defense">Last Line of Defense</option><option value="survey">Into the Unknown</option><option value="titans">Titans of Gravity</option><option value="silent">Silent Running</option><option value="explore">Free Exploration · Science Sandbox</option><option value="tactics">Tactical Simulator</option><option value="engineering">Cold Start · Damage Control</option><option value="pulsar">Lighthouse Signal · Pulsar Survey</option><option value="tidal">Stellar Wake · Tidal Disruption</option></select></label><button type="button" id="open-mission" hidden>Open selected mission</button><details id="explore-settings" hidden><summary>Free exploration sector setup</summary>
+ <label class="row">Sector<select id="explore-type"><option value="rings">Ringed Frontier</option><option value="trinary">Three Suns</option><option value="compact">Dark Current</option><option value="imported" disabled>Imported Universe</option></select></label>
+ <label class="row" id="explore-seed-row">Reproducible seed<input type="number" min="0" max="4294967295" id="explore-seed" value="1457"></label>
+ <label class="row">Import Universe Simulator JSON<input type="file" id="explore-import" accept=".json,application/json"></label>
+ <p id="explore-import-msg" role="status"></p><button type="button" id="explore-launch">Launch this sector</button>
+ </details><details id="tactics-settings" hidden><summary>Configure tactical exercise</summary>
+ <label class="row">Drones<select id="tactics-count"><option value="1">1 · Duel</option><option value="3">3 · Wing</option><option value="5">5 · Squadron</option></select></label>
+ <label class="row">Difficulty<select id="tactics-level"><option value="cadet">Cadet</option><option value="line">Line officer</option><option value="veteran">Veteran</option></select></label>
+ <label><input id="tactics-escort" type="checkbox"> Friendly wingman</label>
+ <button type="button" id="tactics-launch">Launch exercise</button>
+ </details><p id="active-flight-ship" aria-live="polite">KSV Wayfarer</p><h2 id="mission-title">First Flight · Three Suns</h2><p id="objective">Approach the stranded vessel, then match velocity and dock.</p><details id="survey-log" hidden><summary>Survey log</summary><ul id="survey-entries"></ul></details>
+ <div id="damage-panel" hidden>
+ <div class="eyebrow" id="damage-bus">POWER GRID</div>
+ <div class="damage-reserves">
+  <label>Auxiliary <meter id="aux-meter" max="100"></meter><output id="aux-readout"></output></label>
+  <label>Emergency <meter id="emergency-meter" max="100"></meter><output id="emergency-readout"></output></label>
+  <label>Oxygen <meter id="oxygen-meter" max="100"></meter><output id="oxygen-readout"></output></label>
+ </div>
+ <p id="damage-systems"></p><p id="damage-job"></p>
+ </div><div id="tactics-panel" hidden>
+ <label class="row">Aim point<select id="tactics-module"><option value="hull">Hull</option><option value="drive">Impulse drive</option><option value="emitters">Shield emitters</option><option value="arrays">Phaser arrays</option></select></label>
+ <p id="tactics-lock"></p><p id="tactics-drone"></p>
+ <div class="tactical-banks"><label>Forward <meter id="tactics-fore" max="100"></meter></label><label>Aft <meter id="tactics-aft" max="100"></meter></label></div>
+ </div><div id="explore-panel" hidden><label class="row">Science target<select id="explore-target"></select></label><p id="explore-data"></p><ol id="explore-log" aria-label="Survey log"></ol>
+ <div id="sector-services" hidden><label class="row">Chart a relay route<select id="sector-route"><option value="">No route</option><option value="rings">Ringed Frontier</option><option value="trinary">Three Suns</option><option value="compact">Dark Current</option></select></label>
+ <p id="sector-relay"></p><p id="sector-ship"></p><button type="button" id="sector-warp">Charge warp (L)</button> <button type="button" id="sector-repair">Use repair reserve</button></div></div>
+ <dl><div><dt id="target-range-label">Station range</dt><dd id="range">—</dd></div><div><dt>Relative speed</dt><dd id="relative">—</dd></div><div><dt id="hazard-range-label">Course radius</dt><dd id="radius">—</dd></div><div><dt>Ship speed</dt><dd id="speed">—</dd></div></dl>
+ <div class="grid controls"><button type="button" id="guide">Approach assist</button><button type="button" id="dock">Dock / rescue</button><button type="button" id="beacon">Drop probe</button><button type="button" id="pause">Pause</button></div>
+ <div id="mission-commands" class="command-orders" hidden><div id="order-heading" class="eyebrow">CAPTAIN’S ORDERS</div><div id="orders" class="grid"></div></div><p id="probe" class="probe-readout" aria-live="off">Probe rack ready • 3 aboard</p>
+ </section>
+ <section class="panel" id="station-controls" hidden><div class="eyebrow">BRIDGE CONSOLE</div><h2 id="station-title">Helm</h2><p id="station-info"></p><button type="button" id="station-primary">Emergency stop</button><div id="station-extra" class="grid"></div></section>
+ <section class="panel"><div class="eyebrow">ENGINEERING</div>
+  <div id="gauges">
+  <label>Hull <meter id="hull" max="100" value="100"></meter><output id="hull-value">100</output></label>
+  <label>Shields <meter id="shields" max="100" value="100"></meter><output id="shields-value">100</output></label>
+  <label>Heat <meter id="heat" max="100" value="0"></meter><output id="heat-value">0</output></label>
+  <label>Tides <meter id="stress" max="100" value="0"></meter><output id="stress-value">0</output></label>
+  </div>
+  <label class="row">Power allocation<select id="power"><option value="balanced">Balanced</option><option value="engines">Engines</option><option value="shields">Shields</option></select></label>
+ </section>
+ <section class="panel mobile-flight" aria-label="Touch flight controls"><div class="eyebrow">MANUAL FLIGHT</div><div class="grid">
+ <button type="button" data-hold="KeyA">Yaw ←</button><button type="button" data-hold="KeyD">Yaw →</button><button type="button" data-hold="KeyW">Thrust ↑</button><button type="button" data-hold="KeyS">Reverse ↓</button><button type="button" data-hold="ArrowUp">Pitch ↑</button><button type="button" data-hold="ArrowDown">Pitch ↓</button><button type="button" data-hold="KeyR">Climb</button><button type="button" data-hold="KeyV">Descend</button><button type="button" data-hold="Space">Brake</button>
+ </div></section>
+ <section class="panel settings"><div class="eyebrow">FLIGHT &amp; DISPLAY</div>
+  <label class="row">Graphics<select id="quality"><option selected value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="cinematic">Cinematic</option></select></label>
+  <details id="graphics-tuning"><summary>Graphics tuning and FPS</summary>
+  <label class="row">Resolution <output id="resolution-value">100%</output></label>
+  <input id="render-scale" aria-label="Background resolution as a percentage of the preset" type="range" min="50" max="125" step="5" value="100">
+  <label class="row">FPS limit<select id="render-fps"><option value="0">Preset</option><option value="24">24 FPS</option><option value="30">30 FPS</option><option value="45">45 FPS</option><option value="60">60 FPS</option></select></label>
+  <label class="row">Extra stars &amp; particles<input type="checkbox" id="render-particles" checked></label>
+  <label class="row">Black hole light bending<input type="checkbox" id="render-lensing" checked></label>
+  <button type="button" id="render-advice">Check this scene’s speed</button><p id="render-status" role="status"></p>
+  <p>Low always caps flight at 30 FPS. Resolution scales the space background; controls stay sharp. Visual switches do not change flight or black hole physics.</p>
+  </details>
+  <label class="row">Flight mode<select id="mode"><option value="assisted">Assisted</option><option value="newtonian">Newtonian</option></select></label>
+  <label class="row">Camera<select id="camera"><option value="bridge">Bridge</option><option selected value="chase">Chase</option><option value="external">External</option><option value="tactical">Tactical</option></select></label>
+  <label class="row">Reduce camera motion<input type="checkbox" id="reduce-motion"></label><label class="row">Crew voice<input type="checkbox" id="voice"></label><label class="row">Voice volume<input id="volume" type="range" min="0" max="100" value="65"></label>
+  <label class="row">Flight sound effects<input type="checkbox" id="flight-sfx"></label>
+  <label class="row">Effects volume<input id="sfx-volume" type="range" min="0" max="100" value="28"></label><p id="sfx-status" role="status"></p>
+  <button type="button" id="restart">Restart mission</button>
+  <details><summary>Flight saves</summary><label class="row">Slot<select id="slot"><option value="1">Slot 1</option><option value="2">Slot 2</option><option value="3">Slot 3</option></select></label><div class="grid"><button type="button" id="save">Save flight</button><button type="button" id="load">Resume flight</button></div><p id="save-msg" role="status"></p></details>
+  <section id="gamepad-settings" aria-label="Controller mapping"></section><details><summary>Keyboard and mouse controls</summary><p>W/S thrust · A/D yaw · ↑/↓ pitch · Q/E strafe · R/V climb/descend · Z/X roll · Space brake · C camera · B launch probe or buoy · F dock · P pause.</p><p>Legacy controllers can be mapped above. For the separate combat game, use <a href="../flight.html" class="legacy-only">fleet flight</a> from the full game installation. In Last Line of Defense: F phasers · G torpedoes · T next target · H shields · J field repair. These actions do not change the other missions. In Cold Start: J take the next engineering action, B diagnose, F request departure.</p><p>Example physics, not full general relativity. Ranges use simulation units. External effects are cinematic.</p></details>
+ </section>
+ <section class="panel log"><div class="eyebrow">COMMUNICATIONS</div><ol id="log"></ol></section>
+</aside>
+</main>
+<footer>FLIGHT PREVIEW · CONTROLLER UPDATE · Independent saves and settings · No online service required.</footer>
+<audio id="crew-audio" preload="none"></audio>
+<script src="../core.js"></script><script type="module" src="app.mjs"></script>
+</body></html>

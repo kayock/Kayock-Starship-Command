@@ -1,12 +1,24 @@
-# Kayock Starship Command — Fleet Commander Edition
+# Kayock Starship Command
 
-Design your ship in 3D, launch it, explore eight star systems, fight raiders, hail vessels, dock at stations, trade cargo, undertake missions and build diplomatic reputation. Runs in a browser on Windows or Ubuntu. No paid APIs.
+Fly a black-hole rescue, command a seven-station bridge, or take a starship you designed into the original Fleet Combat. **Part IV** adds 14 Flight Operations and a nine-sortie Expedition campaign.
 
-## Run
+![The debris streams of Stellar Wake, captured in the game's Photo Mode](screenshots/stellar-wake.png)
 
-Install Node.js and Python 3, then run `npm ci` and `python -m http.server 8003 --bind 127.0.0.1`. Open http://127.0.0.1:8003/. On Ubuntu use `python3` if needed. Serve the complete directory, including installed Three.js dependencies. Do not open index.html directly as a file.
+## Play offline
 
-## Flight controls
+1. Download **Kayock-Starship-Command-Part-IV.zip** from the [GitHub release](https://github.com/kayock/Kayock-Starship-Command/releases/tag/v1.0.0) and extract the entire ZIP.
+2. On Windows, run **Start-Starship.cmd** with Python 3 installed. On Linux or macOS, run `python3 launch-local.py` from the extracted folder. Keep the launcher open while playing.
+3. Pick **Stellar Wake** under **Flight Operations** to watch a star pass a black hole, or start with **First Flight** to learn the controls.
+
+For Part IV without Python, open **Kayock-Starship-Part-IV-Standalone.html** from the ZIP. Use the launcher if you want Fleet Combat, the Shipyard, and Part IV to share controller bindings. Saves stay in your browser; keep the same browser profile and address. Gamepad mapping is optional and supports raw inputs as well as standard controllers.
+
+[Flight and setup guide](PART-IV-RELEASE.md) · [Controls and mission tips](START-HERE.txt) · [Verification and platform limits](VERIFICATION.md)
+
+## Run from source
+
+With Node.js and Python 3 installed, run `npm ci` once, then `python3 launch-local.py` (or `Start-Starship.cmd` on Windows). The game opens at `http://127.0.0.1:8747/part-iv/?mission=rescue`. The runtime needs no account or paid API. Run tests with `node --test core.test.js part-iv/*.test.mjs part-iv/*/*.test.mjs`.
+
+## Fleet Combat controls
 
 W/S impulse, A/D yaw, arrow up/down pitch, R/V vertical thrusters, Z/B roll, T target, E autopilot, F fire, H shields, X scan, Q hail, C camera, J galaxy map, P pause. Click visible objects to target them. Use Galactic Operations for diplomacy, navigation and docking. Dock within 35 km at under 5 km/s.
 
